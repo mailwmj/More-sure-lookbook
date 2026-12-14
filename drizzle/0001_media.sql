@@ -1,0 +1,1 @@
+CREATE TABLE uploads (file TEXT PRIMARY KEY NOT NULL);

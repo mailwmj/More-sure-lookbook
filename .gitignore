@@ -6,8 +6,9 @@ qa/
 .env*
 *.log
 *.mp4
-AGENTS.md
 design-qa.md
 video/photos.json
 public/photos/*.webp
 public/previews/*.webp
+
+.wrangler/

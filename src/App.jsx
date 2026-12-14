@@ -2,25 +2,26 @@ import React,{useLayoutEffect,useEffect,useRef,useState} from 'react'
 import {StudioMark} from './StudioMark'
 import {Postcard} from './Postcard'
 import {Viewer} from './Viewer'
-import {body,spring,newCard,paintRail} from './motion'
+import {body,spring,newCard,newRailMotion,paintRail} from './motion'
 import Lenis from 'lenis'
 import {Frame,Hero,Rail,Story,Photo,wrap,metrics} from './Editorial'
-import {chapter,stories,season,covers,gallery} from './config'
+import {brand as studioBrand} from './config'
 import './web.css'
 
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 const size=()=>({width:innerWidth,height:innerHeight})
-const initial=()=>({start:null,lift:0,offset:.034,velocity:0,inertia:body(),drift:body(),target:null,rest:0,suppress:0})
+const initial=book=>({start:null,lift:0,offset:book.gallery.length===1 ? .5 : .034,velocity:0,inertia:body(),drift:body(),target:null,rest:0,suppress:0})
 function enter(m){
   if(m.start===null)m.start=performance.now()
 }
-function Gallery({motion,open,paused,over,setOver}){
+function Gallery({book,motion,open,paused,setOver}){
+  const single=book.gallery.length===1
   const [view,setView]=useState(size)
   const [slide,setSlide]=useState(0)
   const [,refresh]=useState(0)
   const m=motion.current
   const stage=useRef(null),track=useRef(null),base=useRef(0)
-  const rail=useRef({items:[],shift:body()})
+  const rail=useRef({items:[],motion:newRailMotion()})
   const px=m.offset*view.width
   useLayoutEffect(()=>{
     track.current=stage.current.querySelector('.strip')
@@ -46,8 +47,9 @@ function Gallery({motion,open,paused,over,setOver}){
       m.goal=null
     }
   }
-  const turn=d=>setSlide(s=>wrap(s+d,covers.length))
+  const turn=d=>setSlide(s=>wrap(s+d,book.chapters.length))
   const advance=d=>{
+    if(single)return
     clear()
     const step=metrics(innerWidth,innerHeight).step/innerWidth
     m.inertia.x=m.offset
@@ -64,7 +66,7 @@ function Gallery({motion,open,paused,over,setOver}){
       if(Math.abs(e.clientX-m.drag.start)>5 || Math.abs(e.clientY-m.drag.y)>6)m.drag.moved=true
       m.drag.x=e.clientX
       m.drag.dy=e.clientY-m.drag.y
-      if(!m.drag.cover){
+      if(!m.drag.cover && !single){
         if(m.drag.moved)clear()
         m.offset+=dx/innerWidth
         const elapsed=Math.max(5,e.timeStamp-m.drag.last)
@@ -94,6 +96,7 @@ function Gallery({motion,open,paused,over,setOver}){
     const wheel=e=>{
       if(paused||e.ctrlKey)return
       if(m.lift<1){if(e.deltaY>0)enter(m);return}
+      if(single)return
       clear()
       m.goal=null
       const amount=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY
@@ -143,7 +146,7 @@ function Gallery({motion,open,paused,over,setOver}){
       }
       if(!paused && m.lift===1){
         const seconds=dt/60
-        const cruising=!m.drag && m.target===null && now>m.rest && !still.matches
+        const cruising=!single && !m.drag && m.target===null && now>m.rest && !still.matches
         const speed=spring(m.drift,cruising?1:0,seconds,12,.94,still.matches)
         if(!m.drag){
           if(m.goal!=null){
@@ -175,7 +178,7 @@ function Gallery({motion,open,paused,over,setOver}){
       cancelAnimationFrame(frame)
       for(const [name,fn] of Object.entries(handlers))window.removeEventListener(name,fn)
     }
-  },[paused,m,setOver,view,motion])
+  },[paused,m,setOver,view,motion,book])
   return <div className="viewport gallery" onPointerDown={e=>{
     if(e.button!==0 || e.target.closest('footer'))return
     if(m.lift===1)e.target.setPointerCapture(e.pointerId)
@@ -188,39 +191,48 @@ function Gallery({motion,open,paused,over,setOver}){
   }} onPointerLeave={clear}>
     <div className="stage" ref={stage}>
     <div inert={m.lift<1} className="content" style={{transform:m.lift<1?'translate3d(0,100%,0)':'none'}}>
-      <Rail {...view} phase={m.offset*view.width} live runSnow={!paused && m.lift===1} active={m.target}
+      <Rail book={book} amount={0} rise={0} {...view} phase={m.offset*view.width} live runSnow={!paused && m.lift===1} active={m.target}
         turn={advance}
-        events={(i,id)=>({
+        events={(i,chapter,photo)=>({
           onPointerMove:e=>{if(e.pointerType==='mouse')point(i)},
           onFocus:e=>{if(e.target.matches(':focus-visible'))point(i)},
           onBlur:clear,
-          onClick:()=>{if(performance.now()>=m.suppress && m.lift===1)open(chapter(id),id)}
+          onClick:()=>{if(performance.now()>=m.suppress && m.lift===1)open(chapter,photo)}
         })}/>
     </div>
-    {m.lift<1 && <Hero lift={m.lift} slide={slide} turn={turn}
+    {m.lift<1 && <Hero book={book} zoom={1} lift={m.lift} slide={slide} turn={turn}
       open={k=>{if(performance.now()>=m.suppress)open(k)}} onClick={()=>enter(m)}/>}
     </div>
   </div>
 }
 
-function Sheet({panel,close,open}){
+function Sheet({book,books,onSelect,panel,close,open,chapter}){
   const ref=useRef(null)
   useEffect(()=>{ref.current.showModal()},[])
   const index=panel==='index'
-  const ids=index?gallery:covers
+  const studio=panel==='studio'
+  const items=index?book.gallery:book.chapters.map(entry=>({chapterId:entry.id,photo:entry.cover}))
   return <dialog ref={ref} onCancel={close} onClick={e=>{if(e.target===ref.current)close()}}>
     <div className="sheet">
       <button className="close pill" onClick={close}>Close</button>
-      {panel==='studio'?<StudioMark version="full"/>:<h2>{index?'Index':'Ivory'}</h2>}
-      <p>{index?season:panel==='studio'?'Three sets for a winter wardrobe. A house drawn in chalk, a sky of paper stars and a village small enough to hold in one hand.':stories.snow.detail}</p>
-      <div className={'chapters '+(index?'all':'')}>{ids.map((id,i)=>
-        <button key={id} onClick={()=>open(chapter(id),index?id:undefined)}>
-          <Photo id={id} preview alt=""/><span>{index?String(i+1).padStart(2,'0')+' / ':''}{stories[chapter(id)].name}</span>
-        </button>)}</div>
+      {studio && book.brand===studioBrand?<StudioMark version="full"/>:
+        <h2>{studio?book.brand:index?'Index':chapter.heading||chapter.name}</h2>}
+      <p>{index?book.season:studio?book.studio:chapter.detail}</p>
+      {studio && books.length>1 && <div className="seasons">
+        {books.map(entry=><button key={entry.id} aria-current={entry.id===book.id}
+          onClick={()=>{close();onSelect(entry.id)}}>{entry.season}</button>)}
+      </div>}
+      <div className={'chapters '+(index?'all':'')}>{items.map(({chapterId,photo},i)=>{
+        const target=book.chapters.find(entry=>entry.id===chapterId)
+        return <button key={i} onClick={()=>open(target,index?photo:undefined)}>
+          <Photo photo={photo} preview alt="" loading="lazy"/>
+          <span>{index?String(i+1).padStart(2,'0')+' / ':''}{target.name}</span>
+        </button>
+      })}</div>
     </div>
   </dialog>
 }
-function Reading({story,open,more,view}){
+function Reading({book,story,open,more,view}){
   const scroll=useRef(null)
   useEffect(()=>{
     const wrapper=scroll.current
@@ -231,37 +243,37 @@ function Reading({story,open,more,view}){
     return ()=>lenis.destroy()
   },[story])
   return <div ref={scroll} className="viewport scroll" tabIndex={-1}>
-    <div className="story-body" key={story.slug}>
-      <Story view={view} slug={story.slug} selected={story.id} back={()=>open(null)} more={more}/>
-      <Postcard slug={story.slug} back={()=>open(null)}/>
+    <div className="story-body" key={story.chapter.id}>
+      <Story view={view} book={book} chapter={story.chapter} selected={story.photo} back={()=>open(null)} more={more}/>
+      <Postcard book={book} chapter={story.chapter} back={()=>open(null)}/>
     </div>
   </div>
 }
-export function App(){
+export function App({book,books,onSelect}){
   const [story,setStory]=useState(null)
   const [replayId,restart]=useState(0)
   const [over,setOver]=useState(true)
   const [panel,setPanel]=useState(null)
   const [sound,setSound]=useState(false)
   const audio=useRef(null)
-  const motion=useRef(initial()),content=useRef(null)
+  const motion=useRef(initial(book)),content=useRef(null)
   const busy=useRef(false)
-  async function open(slug,id,replay=false){
+  async function open(chapter,photo,replay){
     setPanel(null)
     if(busy.current)return
     busy.current=true
     const el=content.current
-    const duration=reduced()?0:260
-    const exit=el.animate([{opacity:1},{opacity:0}],{duration,fill:'forwards'})
-    await exit.finished
-    if(replay){motion.current=initial();restart(n=>n+1)}
+    const duration=260
+    const exit=reduced()?null:el.animate([{opacity:1},{opacity:0}],{duration,fill:'forwards'})
+    if(exit)await exit.finished
+    if(replay){motion.current=initial(book);restart(n=>n+1)}
     else Object.assign(motion.current,{lift:1,start:performance.now()-3500,target:null,goal:null,drag:null,velocity:0,rest:performance.now()+500})
-    setOver(replay)
-    setStory(slug?{slug,id}:null)
-    requestAnimationFrame(()=>{
+    setOver(Boolean(replay))
+    setStory(chapter?{chapter,photo}:null)
+    busy.current=false
+    if(exit)requestAnimationFrame(()=>{
       exit.cancel()
       el.animate([{opacity:0},{opacity:1}],{duration:duration*1.45})
-      busy.current=false
     })
   }
   const act=key=>{
@@ -272,21 +284,21 @@ export function App(){
       else audio.current.play().catch(()=>setSound(false))
     }else setPanel(key)
   }
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const key=e=>{if(e.key==='Escape' && !panel && story)open(null)}
     window.addEventListener('keydown',key)
     return ()=>window.removeEventListener('keydown',key)
   },[story,panel])
   return <main className="site">
-    <div hidden><StudioMark version="symbol"/></div>
-    <Frame act={act} over={over} sound={sound} detail={!!story}>
-      <audio loop ref={audio} preload="none" src="/first-snow.m4a" onPlay={()=>setSound(true)} onPause={()=>setSound(false)}/>
+    {book.brand===studioBrand && <div hidden><StudioMark version="symbol"/></div>}
+    <Frame book={book} act={act} over={over} sound={sound} detail={!!story}>
+      {book.music && <audio loop ref={audio} preload="none" src={book.music} onPlay={()=>setSound(true)} onPause={()=>setSound(false)}/>}
       <div className="content" ref={content}>
-        {story?<Reading view={(images,start)=>setPanel({images,start})} story={story} open={open} more={()=>setPanel('ivory')}/>:
-          <Gallery key={replayId} {...{motion,open,over,setOver}} paused={!!panel}/>}
+        {story?<Reading book={book} view={(images,start)=>setPanel({images,start})} story={story} open={open} more={()=>setPanel('more')}/>:
+          <Gallery key={replayId} {...{book,motion,open,setOver}} paused={!!panel}/>}
       </div>
 
-      {panel?.images?<Viewer {...panel} close={()=>setPanel(null)}/>:panel && <Sheet {...{panel,open}} close={()=>setPanel(null)}/>}
+      {panel?.images?<Viewer title={story.chapter.name} {...panel} close={()=>setPanel(null)}/>:panel && <Sheet {...{book,books,onSelect,panel,open}} chapter={story?.chapter} close={()=>setPanel(null)}/>}
     </Frame>
   </main>
 }

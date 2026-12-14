@@ -12,15 +12,24 @@ export function spring(b,target,seconds,frequency=18,damping=.78,still=false){
   return b.x
 }
 
-export function layout(items,{width,height,unit,step,phase,target,dt,still,shift}){
+export const newRailMotion=()=>({shift:body(),titleMotion:{...body(),hold:0}})
+
+function moveTitle(title,target,dt,still){
+  // Treat a brief crossing of the gutter as one continuous hover.
+  title.hold=target===null?Math.max(0,title.hold-dt):.16
+  const hidden=title.hold>0
+  const progress=spring(title,hidden?1:0,dt,hidden?16:19,hidden?.732:.91,still)
+  return Math.min(1,Math.max(0,progress))
+}
+
+export function layout(items,{width,height,unit,step,phase,target,dt,still,shift,titleMotion}){
   const grow=Math.min(unit*1.65,height*.413,width*.77)-unit
-  let sum=0, max=0
+  let sum=0
   for(const item of items){
     const focus=item.i===target
     const a=spring(item.size,focus?1:0,dt,focus?16:19,focus?.732:.91,still)
     item.extra=grow*Math.max(0,a)
     sum+=item.extra
-    max=Math.max(max,a)
   }
   // Half the space comes from each side. Edge compensation keeps an
   // enlarged image fully visible even when its thumbnail is clipped.
@@ -41,12 +50,12 @@ export function layout(items,{width,height,unit,step,phase,target,dt,still,shift
     item.scale=w/unit
     x+=item.extra
   }
-  return Math.min(1,max)
+  return moveTitle(titleMotion,target,dt,still)
 }
 export const newCard=i=>({i,size:body(),push:body(),caption:body()})
 
 export function paintRail(rail,m,view,dt,still){
-  const progress=layout(rail.items,{...view,phase:m.offset*view.width,target:m.target,dt,still,shift:rail.shift})
+  const progress=layout(rail.items,{...view,phase:m.offset*view.width,target:m.target,dt,still,...rail.motion})
   for(const item of rail.items){
     const {node,label,scale,offset}=item
     const transform='translate3d('+offset+'px,-50%,0) scale('+scale+')'
@@ -62,9 +71,9 @@ export function paintRail(rail,m,view,dt,still){
       item.opacity=a
     }
   }
-  if(rail.max!==progress){
+  if(rail.titleProgress!==progress){
     rail.title.style.opacity=Math.max(0,1-progress*1.5)
     rail.title.style.transform='translateY('+(-progress*24)+'%)'
-    rail.max=progress
+    rail.titleProgress=progress
   }
 }

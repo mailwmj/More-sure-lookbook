@@ -132,9 +132,7 @@ dialog::backdrop{background:#18181866;backdrop-filter:blur(12px)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:550px){
   .english{width:24cqw}
-  .cover .visual img{object-position:57% 25%!important}
 }
-.slide:has([aria-label="Open After Dark"]) .visual img{filter:brightness(.65)}
 .viewer{width:100%;height:100%;max-width:none;max-height:none;overflow:hidden}
 .viewer img{width:94%;height:75%;margin:11cqh auto 0;object-fit:contain;animation:unveil .45s ease-out}
 .viewer .pager{display:flex;justify-content:center;margin-top:3cqh;gap:2rem;font-size:14px}
@@ -194,3 +192,61 @@ dialog::backdrop{background:#18181866;backdrop-filter:blur(12px)}
   .postcard .pill{min-width:134px}
 }
 @media(prefers-reduced-motion:reduce){.snow{display:none}}
+
+/* Keep the film's measured positions in styles.css, but let longer web copy
+   push the next spread down instead of colliding with it. */
+@media(min-width:701px),(orientation:landscape){
+  .night,.winter{height:auto;padding-top:10.5cqw}
+  .winter{padding-top:11.5cqw}
+  article section{position:relative;inset:auto!important}
+  .night .opening{min-height:99.5cqw}
+  .triptych{min-height:53cqw;padding-bottom:5cqw}
+  .night .campaign{min-height:82cqw}
+  .night .campaign div{max-width:70%}
+  .project{min-height:99cqw;padding-bottom:5cqw}
+  .study{min-height:68cqw;padding-bottom:5cqw}
+  .winter .opening{min-height:85.5cqw}
+  .village{margin-bottom:25cqw}
+  .pair{margin-bottom:25cqw}
+  .knit{min-height:100cqw;padding-bottom:5cqw}
+  .winter .campaign{min-height:54cqw;margin-bottom:21cqw}
+  .finish{margin:0 auto;padding:0;height:100cqh;align-items:center}
+  .finish img{height:min(45cqw,75cqh)}
+}
+@media(min-width:701px) and (max-width:950px){
+  .night,.winter{padding-top:max(11.5cqw,80px)}
+}
+@media(max-height:540px) and (orientation:landscape){
+  .night,.winter{padding-top:10cqw}
+  .finish img{height:70cqh}
+}
+@media(min-width:701px) and (max-aspect-ratio:1/1){
+  .last{height:100cqh}
+}
+.frame{overflow-wrap:anywhere}
+.brand-text,.labels span,.rail .kicker{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.brand-text{max-width:24cqw;font-size:.78em;letter-spacing:-.04em}
+.labels svg{flex:none}
+.covercopy{max-width:86cqw}
+.rail .kicker{max-width:36%}
+.sheet h2{margin-right:25%}
+.sheet p,.story-body p:not(.kicker),.caption{white-space:pre-line}
+.seasons{display:flex;gap:1em 1.8em;flex-wrap:wrap;margin-top:2em}
+.seasons button{font-size:max(14px,1vw);text-align:left}
+.seasons button[aria-current=true],.seasons button:hover{text-decoration:underline;text-underline-offset:.35em}
+.village.essay{height:auto}
+.village.essay img{height:72cqw}
+.village.essay p{position:static;width:70%;margin:6cqw auto}
+.viewer img{object-position:center!important}
+.portfolio{display:flex;flex-direction:column;gap:5cqw;padding:calc(70px + 6cqh) 6cqw 4cqw}
+.portfolio .kicker{margin-top:2.4cqw}
+.portfolio>p{max-width:35em;line-height:1.5;margin:auto}
+.portfolio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6cqw 2cqw;align-items:center}
+.portfolio-grid img{aspect-ratio:3/4;height:auto;min-height:0}
+.portfolio-grid img:nth-child(3n+1),.portfolio-grid img:nth-child(3n+2):last-child{grid-column:1/-1;width:67%;margin:auto;aspect-ratio:4/3}
+@media(max-width:700px) and (orientation:portrait){
+  .portfolio{gap:10cqw;padding:16cqh 4cqw 4cqw}
+  .portfolio .kicker{margin-top:5cqw}
+  .portfolio-grid img:nth-child(3n+1),.portfolio-grid img:nth-child(3n+2):last-child{width:100%;aspect-ratio:1/1}
+  .portfolio>p{width:84%}
+}

@@ -1,6 +1,7 @@
 import React from 'react'
 import {delayRender,continueRender,registerRoot,Composition,Img,staticFile,useCurrentFrame,useVideoConfig} from 'remotion'
 import {ImageSource} from '../src/source'
+import {seedBook as book} from '../src/seed.js'
 import {Frame,Rail,Hero,Story} from '../src/Editorial'
 const limit=t=>Math.min(1,Math.max(t,0))
 const ease=t=>t*t*(3-2*t)
@@ -39,13 +40,13 @@ function Film(){
   const phase=second?track(t,[[16.67,-.304],[17.4,-.346],[18.95,-.47],[19.5,-.48]]):
     track(t,[[2.51,.034],[3.16,-.006],[4.67,-.135],[5.12,-.145]])
   return <ImageSource.Provider value={{Tag:Img,url:staticFile,wait}}>
-    <Frame over={lift<.925} detail={stars||snow}>
+    <Frame book={book} sound over={lift<.925} detail={stars||snow}>
       <div className="viewport" style={{opacity:fade}}>
         {stars||snow?<div style={{transform:'translateY('+(-track(t,snow?B:A)*width/100)+'px)'}}>
-          <Story filmEnd={ramp(t,31.65,32.31)} slug={snow?'snow':'stars'}/>
+          <Story filmEnd={ramp(t,31.65,32.31)} book={book} chapter={book.chapters[snow?0:1]}/>
         </div>:<>
-          <Rail snowTime={t} width={width} height={height} phase={phase*width} active={second?6:3} amount={amount} rise={(1-lift)*height}/>
-          {lift<1 && <Hero lift={lift} zoom={1.037-t*.012}/>}
+          <Rail book={book} live={false} snowTime={t} width={width} height={height} phase={phase*width} active={second?6:3} amount={amount} rise={(1-lift)*height}/>
+          {lift<1 && <Hero book={book} slide={0} lift={lift} zoom={1.037-t*.012}/>}
         </>}
       </div>
       <Pointer t={t}/>

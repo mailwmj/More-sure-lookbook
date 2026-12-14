@@ -1,0 +1,31 @@
+[Unit]
+Description=MORE SURE Lookbook CMS
+After=network.target
+
+[Service]
+Type=simple
+User=moresure
+Group=moresure
+WorkingDirectory=/opt/more-sure-lookbook/current
+Environment=SITE_ORIGIN=https://moresure.wmj.lol
+Environment=DATA_DIR=/var/lib/moresure
+Environment=ACCOUNT_FILE=/etc/moresure/account.json
+Environment=PORT=18437
+ExecStart=/opt/more-sure-lookbook/node vps/start.mjs
+Restart=on-failure
+RestartSec=3
+StateDirectory=moresure
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

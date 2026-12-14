@@ -1,0 +1,97 @@
+* { box-sizing: border-box }
+body { margin:0; color:#20221e; background:#f8f7f4; font:16px/1.55 'Outfit Variable',system-ui,sans-serif; --line:#deded8; --green:#435643 }
+h1,h2,h3,p { margin:0; font-weight:400; overflow-wrap:anywhere }
+h1,h2 { font-family:'Cormorant Garamond',Georgia,serif; line-height:1.08 }
+h1 { font-size:clamp(42px,5.4vw,80px); letter-spacing:-.045em }
+h2 { font-size:clamp(30px,3.5vw,54px); letter-spacing:-.025em }
+p,small,.quiet { color:#666b63; font-size:14px }
+button,a,input,textarea { font:inherit; color:inherit }
+button,a { padding:0; background:none; border:none; cursor:pointer; text-decoration:none; font-size:14px }
+button:disabled { cursor:default; opacity:.45 }
+button:focus-visible,a:focus-visible { outline:2px solid var(--green); outline-offset:3px }
+img { width:100%; height:100%; object-fit:cover; display:block }
+button:not(:disabled):hover,a:hover { color:#485f43 }
+.btn { cursor:pointer; background:white; color:#20221e; padding:10px 18px; line-height:1.5; border-radius:4px; font-size:14px; border:1px solid var(--line); transition:.15s }
+.btn:hover,.btn[aria-pressed="true"] { border-color:var(--green); color:var(--green); background:#eef2ea }
+.btn.dark { background:#232821; border-color:#232821; color:white }
+.btn.dark:hover { background:var(--green); color:white }
+.mark { font-weight:700; letter-spacing:-.065em; font-size:24px; line-height:1 }
+.bar,.row,.tools,.tags { display:flex; gap:14px; align-items:center; flex-wrap:wrap }
+.bar,.row { justify-content:space-between }
+.bar { background:#fff; padding:18px 5vw; border-bottom:1px solid var(--line); min-height:78px }
+.bar:not(.sticky) .tools { gap:clamp(12px,2.5vw,40px) }
+.library { margin:clamp(32px,5vw,80px) auto 12vh; width:min(90vw,1250px) }
+.intro { align-items:end; margin-bottom:32px }
+.intro p { margin-top:8px }
+.intro button { padding:12px 24px }
+.entry { display:grid; grid-template-columns:55% 1fr; background:white; margin-bottom:30px; border:1px solid var(--line) }
+.art { position:relative; min-height:335px; background:#e9e9e5; overflow:hidden }
+.art img { position:absolute; inset:0; transition:transform .6s }
+.art:hover img { transform:scale(1.025) }
+.info { padding:clamp(28px,3.5vw,56px); display:flex; flex-direction:column; justify-content:center; align-items:start; min-width:0 }
+.info h2 { margin:22px 0 10px }
+.tags { gap:8px; font-size:13px; color:#42533e }
+.tags span { padding:4px 10px; background:#edf0ea; border-radius:3px }
+.strip { display:flex; gap:6px; margin:24px 0; width:100% }
+.strip img { aspect-ratio:3/4; height:auto; width:min(15%,58px) }
+.login { display:grid; grid-template-columns:54% auto; align-items:center; height:100dvh }
+.login img { object-position:48% 25%; min-height:0 }
+.login div { display:grid; gap:20px; justify-items:start; padding:6vw }
+.login h1 { margin-top:12vh }
+.login code { overflow-wrap:anywhere; margin-bottom:12px }
+.login form { display:grid; gap:18px; width:min(100%,360px) }
+.login form label { display:grid; gap:6px; font-size:14px }
+.login form input { padding:11px 12px; font-size:16px; border:1px solid var(--line); border-radius:4px; min-width:0 }
+.login form [role=alert] { color:#933b22 }
+.login:has(form) h1 { margin-top:2vh }
+@media(max-width:760px) {
+  .login:has(form) { grid-template-rows:25dvh auto }
+}
+.shell { margin:0; padding:0; border:none; min-width:0 }
+.sticky { position:sticky; top:0; z-index:5; padding-block:12px; min-height:66px }
+.back { border-left:2px solid var(--green); padding-left:12px }
+.workspace { display:grid; grid-template-columns:minmax(195px,23%) minmax(0,1fr); align-items:start; gap:4vw; width:min(92%,1270px); margin:34px auto 140px }
+.workspace aside { position:sticky; top:100px; max-height:calc(100dvh - 120px); overflow:auto }
+.workspace aside h2 { font-size:32px; margin:4px 0 28px }
+.workspace aside h3 { font-size:13px; margin:32px 10px 10px; color:#62685e }
+.workspace aside button { display:flex; align-items:center; gap:12px; padding:12px; text-align:left; width:100%; overflow-wrap:anywhere; border-radius:4px }
+.workspace aside :is(img,b) { width:38px; height:46px; flex:none; background:#efeeeb; display:grid; place-items:center }
+.workspace aside button[aria-pressed=true] { background:#e3e8df; color:#304230 }
+.workspace aside button:hover { background:#eeefea }
+.panel { background:white; border:1px solid var(--line); padding:clamp(18px,3vw,42px) }
+.chapterbar { margin-bottom:24px }
+.settings { display:grid; gap:24px; font-size:14px; grid-template-columns:minmax(0,1fr) }
+.settings h2 { font:500 22px/1.4 system-ui,sans-serif; letter-spacing:0 }
+.settings input:not([type]),.settings textarea { display:block; width:100%; padding:12px; margin-top:8px; border:1px solid var(--line); border-radius:3px; resize:vertical }
+.settings input[type=checkbox] { accent-color:var(--green) }
+.settings audio { max-width:100% }
+.history { padding-top:20px; border-top:1px solid var(--line) }
+.history p { margin:6px 0 14px }
+.history .row { padding:10px 0; border-top:1px solid #eee }
+.toast { position:fixed; left:50%; transform:translateX(-50%); bottom:26px; z-index:9; padding:12px 20px; max-width:90vw; width:max-content; background:#242923; color:white; border-radius:4px; font-size:14px }
+.toast[role=alert] { background:#763b27 }
+.toast button { margin-left:14px; font-size:18px; color:white }
+.preview { padding:0; margin:0; border:none; width:100%; max-width:none; height:100dvh; max-height:none; background:#30332e }
+.preview[open] { display:flex; align-items:center; flex-direction:column }
+.preview .tools { padding:10px }
+.preview iframe { width:100%; flex:1; border:none; background:white }
+.preview iframe.phone { max-width:390px; max-height:844px; margin:auto }
+body:has(dialog[open]) { overflow:hidden }
+@media(max-width:760px) {
+  .entry,.workspace,.login { grid-template-columns:minmax(0,1fr) }
+  .login { grid-template-rows:42% auto }
+  .login h1 { margin:6px 0 }
+  .art { min-height:0; aspect-ratio:1.5 }
+  .bar,.tools { gap:9px }
+  .mark { font-size:19px }
+  .intro button,.btn { padding:8px 12px }
+  .workspace { margin-top:18px }
+  .workspace aside { display:flex; overflow:auto; gap:6px; position:static }
+  .workspace aside h2,.workspace aside h3,.sticky small { display:none }
+  .workspace aside button { white-space:nowrap; width:auto; padding:8px; gap:5px; background:white }
+  .workspace aside :is(img,b) { height:32px; width:26px }
+  .sticky { padding-inline:4vw }
+  .back { padding-left:6px }
+  .settings .tools { gap:6px }
+  .panel input,.panel textarea { font-size:16px }
+}
